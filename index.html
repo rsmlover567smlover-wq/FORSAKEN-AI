@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forsaken AI — Create Without Limits</title>
+<meta name="description" content="Forsaken AI: The ultimate AI-powered platform for image, video, and animation generation. Remove backgrounds, enhance photos, transfer styles, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<!-- Background -->
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="navbar-logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">FORSAKEN</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Login coming soon!','info')">Log In</button>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Sign up coming soon!','info')">Get Started Free</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero section">
+  <div class="container">
+    <div class="hero-content animate-fadeInUp">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        The Future of AI Creation is Here
+      </div>
+      <h1 class="hero-title">
+        Create Anything<br>
+        <span class="shimmer-text">Without Limits</span>
+      </h1>
+      <p class="hero-subtitle">
+        Forsaken is your all-in-one AI studio. Generate stunning images, cinematic videos, 
+        fluid animations, remove backgrounds, enhance photos, and transfer art styles — 
+        all powered by cutting-edge AI.
+      </p>
+      <div class="hero-actions">
+        <a href="#tools" class="btn btn-primary btn-lg">🚀 Explore Tools</a>
+        <button class="btn btn-secondary btn-lg" onclick="showToast('Demo coming soon!','info')">▶ Watch Demo</button>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value" data-count="2500000" data-suffix="+">0</div>
+          <div class="hero-stat-label">Images Generated</div>
+        </div>
+        <div>
+          <div class="hero-stat-value" data-count="340000" data-suffix="+">0</div>
+          <div class="hero-stat-label">Videos Created</div>
+        </div>
+        <div>
+          <div class="hero-stat-value" data-count="98" data-suffix="%">0</div>
+          <div class="hero-stat-label">Satisfaction Rate</div>
+        </div>
+        <div>
+          <div class="hero-stat-value" data-count="10">0</div>
+          <div class="hero-stat-label">AI Tools</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrapper">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-item-icon">🎨</span> AI Image Generation</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🎬</span> Video Creation</span>
+    <span class="marquee-item"><span class="marquee-item-icon">✨</span> Style Transfer</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🪄</span> Background Removal</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🔮</span> Image Enhancement</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🎭</span> Portrait Generator</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🎞️</span> Animation Studio</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🖼️</span> Image Editor</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🏷️</span> Logo Creator</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🌀</span> GIF Maker</span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item"><span class="marquee-item-icon">🎨</span> AI Image Generation</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🎬</span> Video Creation</span>
+    <span class="marquee-item"><span class="marquee-item-icon">✨</span> Style Transfer</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🪄</span> Background Removal</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🔮</span> Image Enhancement</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🎭</span> Portrait Generator</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🎞️</span> Animation Studio</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🖼️</span> Image Editor</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🏷️</span> Logo Creator</span>
+    <span class="marquee-item"><span class="marquee-item-icon">🌀</span> GIF Maker</span>
+  </div>
+</div>
+
+<!-- TOOLS GRID -->
+<section id="tools" class="section tools-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge badge-purple">⚡ AI Tools Suite</span>
+      <h2>Everything You Need to <span class="text-gradient">Create</span></h2>
+      <p>10 powerful AI tools in one platform. No subscriptions to juggle, no learning curve.</p>
+    </div>
+    <div class="grid-3" style="gap:20px">
+      <a href="pages/image-gen.html" class="tool-card tilt-card reveal">
+        <div class="tool-card-icon purple">🎨</div>
+        <div>
+          <div class="tool-card-title">Text to Image</div>
+          <div class="tool-card-desc">Generate stunning, photorealistic images from any text description using advanced diffusion models.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-purple">Most Popular</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/image-edit.html" class="tool-card tilt-card reveal delay-100">
+        <div class="tool-card-icon cyan">🖼️</div>
+        <div>
+          <div class="tool-card-title">AI Image Editor</div>
+          <div class="tool-card-desc">Edit images using natural language instructions. Change colors, add objects, remove elements instantly.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-cyan">New</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/bg-remover.html" class="tool-card tilt-card reveal delay-200">
+        <div class="tool-card-icon pink">🪄</div>
+        <div>
+          <div class="tool-card-title">Background Remover</div>
+          <div class="tool-card-desc">Remove or replace any image background with pixel-perfect precision in seconds.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-pink">Fast</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/enhancer.html" class="tool-card tilt-card reveal delay-200">
+        <div class="tool-card-icon emerald">🔮</div>
+        <div>
+          <div class="tool-card-title">Image Enhancer</div>
+          <div class="tool-card-desc">Upscale images up to 4x, reduce noise, sharpen details, and restore old photos with AI.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-emerald">4x Upscale</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/style-transfer.html" class="tool-card tilt-card reveal delay-300">
+        <div class="tool-card-icon amber">✨</div>
+        <div>
+          <div class="tool-card-title">Style Transfer</div>
+          <div class="tool-card-desc">Transform your photos into stunning artworks — Van Gogh, Picasso, anime, watercolor and more.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-purple">30+ Styles</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/portrait.html" class="tool-card tilt-card reveal delay-300">
+        <div class="tool-card-icon purple">🎭</div>
+        <div>
+          <div class="tool-card-title">Portrait Generator</div>
+          <div class="tool-card-desc">Create professional AI portraits, avatars, and headshots for any purpose.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-cyan">HD Quality</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/video-gen.html" class="tool-card tilt-card reveal delay-400">
+        <div class="tool-card-icon cyan">🎬</div>
+        <div>
+          <div class="tool-card-title">AI Video Generator</div>
+          <div class="tool-card-desc">Create cinematic AI videos from text prompts. Multiple styles, durations, and aspect ratios.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-pink">Beta</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/animation-gen.html" class="tool-card tilt-card reveal delay-400">
+        <div class="tool-card-icon pink">🎞️</div>
+        <div>
+          <div class="tool-card-title">Animation Studio</div>
+          <div class="tool-card-desc">Generate smooth AI animations from text or bring still images to life with fluid motion.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-emerald">New</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+      <a href="pages/gif-maker.html" class="tool-card tilt-card reveal delay-500">
+        <div class="tool-card-icon emerald">🌀</div>
+        <div>
+          <div class="tool-card-title">GIF Creator</div>
+          <div class="tool-card-desc">Combine images into animated GIFs with custom speed, loops, and effects.</div>
+        </div>
+        <div class="tool-card-footer">
+          <span class="badge badge-purple">Easy</span>
+          <div class="tool-card-arrow">→</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="section" style="position:relative;z-index:1">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge badge-cyan">🔬 Why Forsaken?</span>
+      <h2>Built for <span class="text-gradient">Creators</span></h2>
+      <p>Everything you need to bring your creative vision to life — faster than ever before.</p>
+    </div>
+    <div class="grid-3" style="margin-bottom:80px">
+      <div class="card reveal">
+        <div style="font-size:2.5rem;margin-bottom:16px">⚡</div>
+        <h4>Lightning Fast</h4>
+        <p style="margin-top:8px;font-size:0.9rem">Generate images in under 5 seconds, videos in under 60 seconds. Optimized GPU clusters for maximum speed.</p>
+      </div>
+      <div class="card reveal delay-200">
+        <div style="font-size:2.5rem;margin-bottom:16px">🧠</div>
+        <h4>State-of-the-Art AI</h4>
+        <p style="margin-top:8px;font-size:0.9rem">Powered by the latest diffusion models, transformers, and computer vision architectures.</p>
+      </div>
+      <div class="card reveal delay-400">
+        <div style="font-size:2.5rem;margin-bottom:16px">🔒</div>
+        <h4>Private & Secure</h4>
+        <p style="margin-top:8px;font-size:0.9rem">Your uploads are encrypted, never stored longer than 24 hours, and never used for training.</p>
+      </div>
+      <div class="card reveal">
+        <div style="font-size:2.5rem;margin-bottom:16px">🎨</div>
+        <h4>Studio Quality</h4>
+        <p style="margin-top:8px;font-size:0.9rem">Output up to 4K resolution. Professional-grade results every time.</p>
+      </div>
+      <div class="card reveal delay-200">
+        <div style="font-size:2.5rem;margin-bottom:16px">🌐</div>
+        <h4>Works Everywhere</h4>
+        <p style="margin-top:8px;font-size:0.9rem">Browser-based, no installation required. Works on desktop, tablet, and mobile.</p>
+      </div>
+      <div class="card reveal delay-400">
+        <div style="font-size:2.5rem;margin-bottom:16px">🔧</div>
+        <h4>Full API Access</h4>
+        <p style="margin-top:8px;font-size:0.9rem">Integrate Forsaken into your own apps with our REST API and TypeScript/Python SDKs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="section" style="position:relative;z-index:1">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge badge-pink">💎 Pricing</span>
+      <h2>Simple, <span class="text-gradient">Transparent</span> Pricing</h2>
+      <p>Start for free. Scale as you grow. No hidden fees.</p>
+    </div>
+    <div class="grid-3" style="gap:24px;align-items:start">
+      <div class="pricing-card reveal">
+        <div class="pricing-plan">Free</div>
+        <div class="pricing-price">
+          <span class="pricing-currency">$</span>
+          <span class="pricing-amount">0</span>
+          <span class="pricing-period">/month</span>
+        </div>
+        <p class="pricing-desc">Perfect for exploring Forsaken's capabilities.</p>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 20 image generations/month</li>
+          <li><span class="check">✓</span> 3 video generations/month</li>
+          <li><span class="check">✓</span> Background removal (5/month)</li>
+          <li><span class="check">✓</span> 512x512 max resolution</li>
+          <li><span class="cross">✗</span> HD quality outputs</li>
+          <li><span class="cross">✗</span> API access</li>
+          <li><span class="cross">✗</span> Priority processing</li>
+        </ul>
+        <button class="btn btn-secondary btn-full" onclick="showToast('Sign up to get started!','info')">Get Started Free</button>
+      </div>
+      <div class="pricing-card popular reveal delay-200">
+        <div class="pricing-plan">Pro</div>
+        <div class="pricing-price">
+          <span class="pricing-currency">$</span>
+          <span class="pricing-amount">19</span>
+          <span class="pricing-period">/month</span>
+        </div>
+        <p class="pricing-desc">For creators who need more power and speed.</p>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 500 image generations/month</li>
+          <li><span class="check">✓</span> 50 video generations/month</li>
+          <li><span class="check">✓</span> Unlimited background removal</li>
+          <li><span class="check">✓</span> Up to 4K resolution</li>
+          <li><span class="check">✓</span> HD & premium quality</li>
+          <li><span class="check">✓</span> API access (10k calls/mo)</li>
+          <li><span class="cross">✗</span> Dedicated GPU</li>
+        </ul>
+        <button class="btn btn-primary btn-full" onclick="showToast('Pro plan coming soon!','info')">Start Pro Plan</button>
+      </div>
+      <div class="pricing-card reveal delay-400">
+        <div class="pricing-plan">Enterprise</div>
+        <div class="pricing-price">
+          <span class="pricing-currency">$</span>
+          <span class="pricing-amount">99</span>
+          <span class="pricing-period">/month</span>
+        </div>
+        <p class="pricing-desc">For teams and studios with unlimited needs.</p>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited generations</li>
+          <li><span class="check">✓</span> Unlimited video creation</li>
+          <li><span class="check">✓</span> All tools unlimited</li>
+          <li><span class="check">✓</span> 4K+ resolution output</li>
+          <li><span class="check">✓</span> HD & premium quality</li>
+          <li><span class="check">✓</span> Unlimited API access</li>
+          <li><span class="check">✓</span> Dedicated GPU cluster</li>
+        </ul>
+        <button class="btn btn-secondary btn-full" onclick="showToast('Contact us for enterprise!','info')">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" style="position:relative;z-index:1">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="badge badge-emerald">⭐ Testimonials</span>
+      <h2>Loved by <span class="text-gradient">Creators</span></h2>
+    </div>
+    <div class="grid-3" style="gap:20px">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Forsaken completely replaced 4 different AI tools for me. The image quality is insane and background removal is the best I've ever used."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AK</div>
+          <div>
+            <div class="testimonial-name">Alex Kim</div>
+            <div class="testimonial-role">Digital Artist</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal delay-200">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The video generation is mind-blowing. I created a full product demo video from just a text prompt in under 2 minutes."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">SR</div>
+          <div>
+            <div class="testimonial-name">Sara Reyes</div>
+            <div class="testimonial-role">Marketing Director</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal delay-400">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"As a developer, the API is clean and well-documented. The TypeScript SDK made integration a breeze. Highly recommend!"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">JL</div>
+          <div>
+            <div class="testimonial-name">James Liu</div>
+            <div class="testimonial-role">Full-Stack Developer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section" style="position:relative;z-index:1">
+  <div class="container" style="max-width:780px">
+    <div class="section-header reveal">
+      <span class="badge badge-purple">❓ FAQ</span>
+      <h2>Common <span class="text-gradient">Questions</span></h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="faq-item reveal">
+        <div class="faq-question">What AI models power Forsaken? <span class="faq-icon">+</span></div>
+        <div class="faq-answer">Forsaken uses a combination of state-of-the-art models including Stable Diffusion XL, custom fine-tuned models, and proprietary video synthesis pipelines. We continuously update our models to give you the best results.</div>
+      </div>
+      <div class="faq-item reveal delay-100">
+        <div class="faq-question">Are my images and videos private? <span class="faq-icon">+</span></div>
+        <div class="faq-answer">Yes, absolutely. All uploads are encrypted in transit and at rest. Your content is automatically deleted after 24 hours and is never used to train our AI models.</div>
+      </div>
+      <div class="faq-item reveal delay-200">
+        <div class="faq-question">How fast is content generation? <span class="faq-icon">+</span></div>
+        <div class="faq-answer">Images typically generate in 3–8 seconds. Videos take 30–90 seconds depending on length and quality. Pro and Enterprise users get priority GPU access for even faster results.</div>
+      </div>
+      <div class="faq-item reveal delay-300">
+        <div class="faq-question">Can I use generated content commercially? <span class="faq-icon">+</span></div>
+        <div class="faq-answer">Yes! All Pro and Enterprise plan users get full commercial license for all generated content. Free plan users can use content for personal projects only.</div>
+      </div>
+      <div class="faq-item reveal delay-400">
+        <div class="faq-question">Do you have an API? <span class="faq-icon">+</span></div>
+        <div class="faq-answer">Yes! We provide a REST API with Python and TypeScript SDKs. Pro users get 10,000 API calls/month and Enterprise users get unlimited access.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta-box reveal">
+      <span class="badge badge-purple" style="margin-bottom:24px">🚀 Get Started Today</span>
+      <h2 style="margin-bottom:20px">Ready to <span class="shimmer-text">Create Without Limits?</span></h2>
+      <p style="max-width:520px;margin:0 auto 40px;font-size:1.05rem">Join 50,000+ creators already using Forsaken to bring their visions to life. Start free, no credit card required.</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" onclick="showToast('Welcome to Forsaken! 🚀','success')">Start Creating Free</button>
+        <a href="#tools" class="btn btn-secondary btn-lg">Browse All Tools</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="navbar-logo" style="margin-bottom:0">
+          <div class="logo-icon">⚡</div>
+          <span class="logo-text" style="font-size:1.4rem">FORSAKEN</span>
+        </div>
+        <p>The ultimate AI creative studio. Generate images, videos, and animations with the power of cutting-edge artificial intelligence.</p>
+      </div>
+      <div class="footer-links">
+        <h5>Tools</h5>
+        <ul>
+          <li><a href="pages/image-gen.html">Image Generator</a></li>
+          <li><a href="pages/image-edit.html">Image Editor</a></li>
+          <li><a href="pages/bg-remover.html">BG Remover</a></li>
+          <li><a href="pages/video-gen.html">Video Generator</a></li>
+          <li><a href="pages/animation-gen.html">Animation Studio</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>More Tools</h5>
+        <ul>
+          <li><a href="pages/enhancer.html">Enhancer</a></li>
+          <li><a href="pages/style-transfer.html">Style Transfer</a></li>
+          <li><a href="pages/portrait.html">Portrait Gen</a></li>
+          <li><a href="pages/gif-maker.html">GIF Maker</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p style="color:var(--text-muted);font-size:0.875rem">© 2026 Forsaken AI. All rights reserved.</p>
+      <p style="color:var(--text-muted);font-size:0.875rem">Built with ❤️ using Python, HTML, CSS & JS</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/particles.js"></script>
+<script src="js/main.js"></script>
+<script>
+  // Init particles
+  new ParticleSystem('particles-canvas');
+
+  // Typewriter in hero
+  const tw = document.querySelector('.hero-title');
+
+  // Counter animation on scroll
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounters();
+        counterObserver.disconnect();
+      }
+    });
+  });
+  const statsEl = document.querySelector('.hero-stats');
+  if (statsEl) counterObserver.observe(statsEl);
+</script>
+</body>
+</html>

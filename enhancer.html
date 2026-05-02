@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Enhancer — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-2"></div>
+<div id="toast-container" class="toast-container"></div>
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo"><div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span></a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-gen.html">Image Gen</a></li>
+      <li><a href="style-transfer.html">Style Transfer</a></li>
+    </ul>
+    <div class="navbar-actions"><button class="btn btn-primary btn-sm">Get Started</button></div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon emerald" style="width:56px;height:56px;font-size:1.6rem">🔮</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">Image Enhancer & Upscaler</h1>
+          <p style="font-size:0.9rem">Upscale up to 4x, denoise, sharpen, and restore old photos with AI</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <span class="badge badge-emerald">4x Upscale</span>
+          <span class="badge badge-purple">AI Restore</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:20px">📤 Upload Image</h4>
+        <div class="upload-zone" id="enhance-zone">
+          <div class="upload-zone-icon">🔮</div>
+          <p style="margin-bottom:12px">Drop image to enhance</p>
+          <button class="btn btn-secondary btn-sm">Browse File</button>
+          <input type="file" id="enhance-input" accept="image/*" style="display:none">
+        </div>
+        <div id="enhance-preview" style="margin-top:12px"></div>
+        <div id="original-info" style="display:none;margin-top:12px;padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:0.82rem;color:var(--text-muted)"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">⚙️ Enhancement Options</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="form-group">
+            <label class="form-label">Upscale Factor</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <button class="btn btn-secondary btn-sm scale-btn" onclick="setScale(1,this)">1x</button>
+              <button class="btn btn-primary btn-sm scale-btn" onclick="setScale(2,this)">2x</button>
+              <button class="btn btn-secondary btn-sm scale-btn" onclick="setScale(3,this)">3x</button>
+              <button class="btn btn-secondary btn-sm scale-btn" onclick="setScale(4,this)">4x</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Enhancement Mode</label>
+            <select class="form-select" id="enhance-mode">
+              <option value="general">🔮 General Enhancement</option>
+              <option value="portrait">🧑 Portrait / Face</option>
+              <option value="landscape">🏔️ Landscape / Nature</option>
+              <option value="anime">🌸 Anime / Illustration</option>
+              <option value="restore">📷 Old Photo Restore</option>
+              <option value="denoise">🔇 Noise Reduction</option>
+            </select>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">AI Denoise</label>
+            <label class="toggle"><input type="checkbox" id="denoise" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">Face Enhance</label>
+            <label class="toggle"><input type="checkbox" id="face-enhance"><span class="toggle-slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">Auto Color Correct</label>
+            <label class="toggle"><input type="checkbox" id="color-correct" checked><span class="toggle-slider"></span></label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Sharpness <span class="text-emerald" id="sharp-val">50</span>
+            </label>
+            <input type="range" class="range-slider" id="sharpness" min="0" max="100" value="50"
+              oninput="document.getElementById('sharp-val').textContent=this.value">
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" id="enhance-btn" onclick="enhanceImage()" disabled>
+            🔮 Enhance Image
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>Result</h4>
+          <div id="enh-controls" style="display:none;gap:8px">
+            <button class="btn btn-secondary btn-sm" id="compare-toggle" onclick="toggleCompare()">🔀 Compare</button>
+            <a id="enh-download" class="btn btn-primary btn-sm" download="forsaken-enhanced.png">⬇️ Download</a>
+          </div>
+        </div>
+        <div id="enhance-result" style="min-height:420px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px">🔮</div>
+            <h3 style="color:var(--text-secondary)">Upload an image to enhance</h3>
+            <p style="font-size:0.85rem">AI will upscale and restore every detail</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">📊 Enhancement Stats</h4>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+          <div class="stat-card"><div class="stat-number" id="s-original">—</div><div class="stat-label">Original Size</div></div>
+          <div class="stat-card"><div class="stat-number" id="s-new">—</div><div class="stat-label">New Size</div></div>
+          <div class="stat-card"><div class="stat-number" id="s-scale">—</div><div class="stat-label">Scale Factor</div></div>
+          <div class="stat-card"><div class="stat-number" id="s-time">—</div><div class="stat-label">Process Time</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let enhFile = null;
+let scale = 2;
+let origSrc = null, resultSrc = null, showingOrig = false;
+
+setupUploadZone('enhance-zone', 'enhance-input', (file) => {
+  enhFile = file;
+  previewFile(file, 'enhance-preview');
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    document.getElementById('original-info').style.display = 'block';
+    document.getElementById('original-info').innerHTML =
+      `📐 Original: <strong>${img.width} × ${img.height}px</strong> | ${(file.size/1024).toFixed(0)} KB`;
+    document.getElementById('s-original').textContent = img.width+'×'+img.height;
+    document.getElementById('s-scale').textContent = scale+'x';
+    document.getElementById('s-new').textContent = (img.width*scale)+'×'+(img.height*scale);
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+  document.getElementById('enhance-btn').disabled = false;
+  showToast('Image loaded! Choose options and enhance.', 'info');
+});
+
+function setScale(s, btn) {
+  scale = s;
+  document.querySelectorAll('.scale-btn').forEach(b => {
+    b.className = 'btn btn-secondary btn-sm scale-btn';
+  });
+  btn.className = 'btn btn-primary btn-sm scale-btn';
+  document.getElementById('s-scale').textContent = s + 'x';
+}
+
+function toggleCompare() {
+  showingOrig = !showingOrig;
+  const img = document.querySelector('#enhance-result img');
+  if (img) {
+    img.src = showingOrig ? origSrc : resultSrc;
+    document.getElementById('compare-toggle').textContent = showingOrig ? '🖼️ Show Result' : '🔀 Compare';
+  }
+}
+
+async function enhanceImage() {
+  if (!enhFile) { showToast('Upload an image first!', 'warning'); return; }
+  const btn = document.getElementById('enhance-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Enhancing...';
+
+  const reader = new FileReader();
+  reader.onload = e => { origSrc = e.target.result; };
+  reader.readAsDataURL(enhFile);
+
+  document.getElementById('enhance-result').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">AI is enhancing your image at ${scale}x...</p>
+      <div class="progress-bar" style="width:280px;margin:20px auto 0">
+        <div class="progress-fill" id="enh-prog" style="width:0%;transition:width 4s ease"></div>
+      </div>
+    </div>`;
+  setTimeout(() => { const p = document.getElementById('enh-prog'); if(p) p.style.width='90%'; }, 100);
+
+  const t0 = Date.now();
+  try {
+    const res = await api.enhanceImage(enhFile, {
+      scale, denoise: document.getElementById('denoise').checked,
+      face_enhance: document.getElementById('face-enhance').checked,
+      color_correct: document.getElementById('color-correct').checked,
+      sharpness: document.getElementById('sharpness').value,
+      mode: document.getElementById('enhance-mode').value
+    });
+    resultSrc = res.url;
+  } catch(e) {
+    resultSrc = origSrc;
+    showToast('Demo mode: Connect backend for real enhancement', 'info');
+  }
+
+  const elapsed = ((Date.now()-t0)/1000).toFixed(1);
+  document.getElementById('s-time').textContent = elapsed+'s';
+
+  document.getElementById('enhance-result').innerHTML = `
+    <div style="width:100%">
+      <img src="${resultSrc}" style="max-width:100%;border-radius:12px;display:block;margin:0 auto">
+    </div>`;
+
+  document.getElementById('enh-controls').style.display = 'flex';
+  document.getElementById('enh-download').href = resultSrc;
+  showToast(`Image enhanced at ${scale}x! ✨`, 'success');
+  btn.disabled = false;
+  btn.innerHTML = '🔮 Enhance Image';
+}
+</script>
+</body>
+</html>

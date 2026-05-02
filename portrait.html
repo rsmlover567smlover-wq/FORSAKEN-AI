@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portrait Generator — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-1"></div>
+<div id="toast-container" class="toast-container"></div>
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo"><div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span></a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-gen.html">Image Gen</a></li>
+    </ul>
+    <div class="navbar-actions"><button class="btn btn-primary btn-sm">Get Started</button></div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon purple" style="width:56px;height:56px;font-size:1.6rem">🎭</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">Portrait Generator</h1>
+          <p style="font-size:0.9rem">Create stunning AI portraits, avatars and professional headshots</p>
+        </div>
+        <div style="margin-left:auto"><span class="badge badge-purple">HD Portraits</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:20px">⚙️ Portrait Settings</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="form-group">
+            <label class="form-label">Portrait Description</label>
+            <textarea class="form-textarea" id="portrait-prompt" placeholder="A confident professional woman, 30s, dark hair, elegant blazer, studio lighting, LinkedIn headshot..." style="min-height:90px"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Portrait Style</label>
+            <select class="form-select" id="portrait-style">
+              <option value="professional">💼 Professional Headshot</option>
+              <option value="artistic">🎨 Artistic Portrait</option>
+              <option value="fantasy">🔮 Fantasy Character</option>
+              <option value="anime">🌸 Anime Avatar</option>
+              <option value="cyberpunk">⚡ Cyberpunk Style</option>
+              <option value="oil-painting">🖌️ Oil Painting</option>
+              <option value="comic">💥 Comic Book Hero</option>
+              <option value="renaissance">🏛️ Renaissance Style</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Background</label>
+            <select class="form-select" id="portrait-bg">
+              <option value="studio">📸 Studio (Neutral)</option>
+              <option value="gradient">🌈 Gradient</option>
+              <option value="office">🏢 Office / Corporate</option>
+              <option value="nature">🌿 Nature / Outdoor</option>
+              <option value="city">🏙️ City Skyline</option>
+              <option value="abstract">🌀 Abstract Art</option>
+              <option value="transparent">⬜ Transparent</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Lighting</label>
+            <select class="form-select" id="portrait-light">
+              <option value="studio">💡 Studio Lighting</option>
+              <option value="natural">☀️ Natural Light</option>
+              <option value="dramatic">🎭 Dramatic Shadows</option>
+              <option value="golden">🌅 Golden Hour</option>
+              <option value="neon">⚡ Neon Glow</option>
+              <option value="soft">🌤️ Soft Diffused</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Number of Portraits <span class="text-purple" id="port-count">4</span>
+            </label>
+            <input type="range" class="range-slider" id="port-num" min="1" max="4" value="4"
+              oninput="document.getElementById('port-count').textContent=this.value">
+          </div>
+
+          <div>
+            <label class="form-label">Quick Presets</label>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPortrait('Confident executive, 40s, sharp suit, neutral background, professional headshot, 4K')">💼 Executive</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPortrait('Young creative professional, casual style, warm smile, natural lighting')">😊 Casual</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPortrait('Sci-fi warrior character, futuristic armor, glowing eyes, epic lighting')">🚀 Sci-Fi</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPortrait('Anime character, large expressive eyes, colorful hair, cheerful expression')">🌸 Anime</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" id="portrait-btn" onclick="generatePortraits()">
+            🎭 Generate Portraits
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <h4 style="margin-bottom:20px">Generated Portraits</h4>
+        <div id="portrait-result" style="min-height:420px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px">🎭</div>
+            <h3 style="color:var(--text-secondary)">Your portraits appear here</h3>
+            <p>Describe the portrait and click Generate</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:12px">🌟 Use Cases</h4>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div style="text-align:center;padding:16px;background:rgba(139,92,246,0.05);border-radius:12px;border:1px solid rgba(139,92,246,0.15)">
+            <div style="font-size:1.8rem;margin-bottom:8px">💼</div>
+            <div style="font-size:0.8rem;font-weight:600">LinkedIn</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Professional</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(6,182,212,0.05);border-radius:12px;border:1px solid rgba(6,182,212,0.15)">
+            <div style="font-size:1.8rem;margin-bottom:8px">🎮</div>
+            <div style="font-size:0.8rem;font-weight:600">Gaming Avatar</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Character</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(236,72,153,0.05);border-radius:12px;border:1px solid rgba(236,72,153,0.15)">
+            <div style="font-size:1.8rem;margin-bottom:8px">📱</div>
+            <div style="font-size:0.8rem;font-weight:600">Social Media</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Profile Pic</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+
+function setPortrait(prompt) {
+  document.getElementById('portrait-prompt').value = prompt;
+}
+
+async function generatePortraits() {
+  const prompt = document.getElementById('portrait-prompt').value.trim();
+  if (!prompt) { showToast('Enter a portrait description!', 'warning'); return; }
+  const btn = document.getElementById('portrait-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Generating...';
+
+  document.getElementById('portrait-result').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div style="font-size:3rem;margin-bottom:20px">🎭</div>
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">Creating your AI portraits...</p>
+    </div>`;
+
+  const count = parseInt(document.getElementById('port-num').value);
+  const results = [];
+
+  try {
+    for (let i = 0; i < count; i++) {
+      const res = await api.generatePortrait({
+        prompt,
+        style: document.getElementById('portrait-style').value,
+        background: document.getElementById('portrait-bg').value,
+        lighting: document.getElementById('portrait-light').value
+      });
+      if (res.url) results.push(res.url);
+    }
+  } catch(e) {
+    for (let i = 0; i < count; i++) {
+      results.push(`https://picsum.photos/seed/${Math.floor(Math.random()*9999)}/512/512`);
+    }
+    showToast('Demo mode: Using placeholder portraits', 'info');
+  }
+
+  const grid = results.map((url, i) => `
+    <div style="position:relative;border-radius:16px;overflow:hidden;cursor:pointer;aspect-ratio:1;background:#111"
+      onmouseover="this.querySelector('.port-overlay').style.opacity='1'"
+      onmouseout="this.querySelector('.port-overlay').style.opacity='0'">
+      <img src="${url}" alt="Portrait ${i+1}" style="width:100%;height:100%;object-fit:cover">
+      <div class="port-overlay" style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transition:opacity 0.2s">
+        <a href="${url}" download="portrait-${i+1}.jpg" class="btn btn-primary btn-sm">⬇️ Download</a>
+        <button onclick="window.open('${url}','_blank')" class="btn btn-secondary btn-sm">🔍 Full Size</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('portrait-result').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;width:100%">${grid}</div>`;
+  showToast(`${count} portrait${count>1?'s':''} generated! 🎭`, 'success');
+  btn.disabled = false;
+  btn.innerHTML = '🎭 Generate Portraits';
+}
+</script>
+</body>
+</html>

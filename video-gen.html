@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Video Generator — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-2"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo">
+      <div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-gen.html">Image Gen</a></li>
+      <li><a href="animation-gen.html">Animation</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn btn-primary btn-sm">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon cyan" style="width:56px;height:56px;font-size:1.6rem">🎬</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">AI Video Generator</h1>
+          <p style="font-size:0.9rem">Create cinematic AI videos from text prompts — no camera required</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px">
+          <span class="badge badge-cyan">🎬 Cinematic</span>
+          <span class="badge badge-pink">Beta</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:20px">⚙️ Video Settings</h4>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="form-group">
+            <label class="form-label">Video Prompt</label>
+            <textarea class="form-textarea" id="vprompt" placeholder="A lone astronaut walking on Mars at sunset, cinematic, 4K, epic wide shot..." style="min-height:110px"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Video Style</label>
+            <select class="form-select" id="vstyle">
+              <option value="cinematic">🎬 Cinematic</option>
+              <option value="anime">🌸 Anime</option>
+              <option value="documentary">📽️ Documentary</option>
+              <option value="timelapse">⏩ Timelapse</option>
+              <option value="fantasy">🔮 Fantasy</option>
+              <option value="sci-fi">🚀 Sci-Fi</option>
+              <option value="nature">🌿 Nature</option>
+              <option value="abstract">🌀 Abstract</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Aspect Ratio</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <button class="btn btn-primary btn-sm" id="ar-169" onclick="setAR('16:9',this)">16:9</button>
+              <button class="btn btn-secondary btn-sm" id="ar-916" onclick="setAR('9:16',this)">9:16</button>
+              <button class="btn btn-secondary btn-sm" id="ar-11" onclick="setAR('1:1',this)">1:1</button>
+              <button class="btn btn-secondary btn-sm" id="ar-43" onclick="setAR('4:3',this)">4:3</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Duration <span id="dur-val" class="text-cyan">5s</span>
+            </label>
+            <input type="range" class="range-slider" id="duration" min="3" max="15" value="5"
+              oninput="document.getElementById('dur-val').textContent=this.value+'s'">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Frame Rate</label>
+            <select class="form-select" id="fps">
+              <option value="24">24 FPS (Cinematic)</option>
+              <option value="30" selected>30 FPS (Standard)</option>
+              <option value="60">60 FPS (Smooth)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Quick Scenes</label>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setVPrompt('Aerial drone shot flying over tropical rainforest')">🌿 Forest</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setVPrompt('Epic battle scene in ancient Rome with massive armies')">⚔️ Battle</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setVPrompt('Underwater ocean exploration with glowing deep sea creatures')">🌊 Ocean</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setVPrompt('Futuristic space station with stars and nebula in background')">🚀 Space</button>
+            </div>
+          </div>
+
+          <button class="btn btn-cyan btn-full btn-lg" id="gen-video-btn" onclick="generateVideo()">
+            🎬 Generate Video
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>Video Output</h4>
+          <div class="waveform" id="waveform-anim" style="display:none">
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+          </div>
+        </div>
+        <div id="video-result" style="min-height:400px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px">🎬</div>
+            <h3 style="color:var(--text-secondary)">Your video appears here</h3>
+            <p style="font-size:0.85rem">Enter a prompt and generate your AI video</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">📊 Generation Stats</h4>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+          <div class="stat-card"><div class="stat-number" id="stat-dur">—</div><div class="stat-label">Duration</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-fps">—</div><div class="stat-label">FPS</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-frames">—</div><div class="stat-label">Frames</div></div>
+          <div class="stat-card"><div class="stat-number" id="stat-time">—</div><div class="stat-label">Gen Time</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let selectedAR = '16:9';
+
+function setAR(ar, btn) {
+  selectedAR = ar;
+  ['ar-169','ar-916','ar-11','ar-43'].forEach(id => {
+    document.getElementById(id).className = 'btn btn-secondary btn-sm';
+  });
+  btn.className = 'btn btn-primary btn-sm';
+}
+
+function setVPrompt(text) {
+  document.getElementById('vprompt').value = text;
+}
+
+async function generateVideo() {
+  const prompt = document.getElementById('vprompt').value.trim();
+  if (!prompt) { showToast('Please enter a video prompt!', 'warning'); return; }
+
+  const btn = document.getElementById('gen-video-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Rendering...';
+  document.getElementById('waveform-anim').style.display = 'flex';
+
+  const dur = document.getElementById('duration').value;
+  const fps = document.getElementById('fps').value;
+
+  document.getElementById('video-result').innerHTML = `
+    <div style="text-align:center;padding:60px;width:100%">
+      <div style="font-size:3rem;margin-bottom:20px;animation:float 2s ease-in-out infinite">🎬</div>
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">Rendering your cinematic AI video...</p>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">This may take 30-90 seconds</p>
+      <div class="progress-bar" style="width:300px;margin:20px auto 0">
+        <div class="progress-fill" id="vid-progress" style="width:0%;transition:width 60s linear"></div>
+      </div>
+    </div>`;
+  setTimeout(() => { const p = document.getElementById('vid-progress'); if(p) p.style.width='90%'; }, 200);
+
+  const startTime = Date.now();
+
+  try {
+    const res = await api.generateVideo({
+      prompt,
+      duration: parseInt(dur),
+      fps: parseInt(fps),
+      style: document.getElementById('vstyle').value,
+      aspect_ratio: selectedAR
+    });
+
+    const elapsed = ((Date.now() - startTime)/1000).toFixed(1);
+    const videoUrl = res.url;
+
+    document.getElementById('video-result').innerHTML = `
+      <div style="width:100%">
+        <video src="${videoUrl}" controls autoplay loop style="width:100%;border-radius:12px;max-height:500px"></video>
+        <div style="display:flex;gap:12px;margin-top:16px;justify-content:center">
+          <a href="${videoUrl}" download="forsaken-video.mp4" class="btn btn-cyan">⬇️ Download MP4</a>
+          <button class="btn btn-secondary" onclick="generateVideo()">🔄 Regenerate</button>
+        </div>
+      </div>`;
+
+    document.getElementById('stat-dur').textContent = dur + 's';
+    document.getElementById('stat-fps').textContent = fps;
+    document.getElementById('stat-frames').textContent = (parseInt(dur)*parseInt(fps));
+    document.getElementById('stat-time').textContent = elapsed + 's';
+    showToast('Video generated! 🎬', 'success');
+
+  } catch(e) {
+    showToast('Demo mode: Connect backend for real video generation', 'info');
+    document.getElementById('video-result').innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <div style="font-size:3rem;margin-bottom:16px">🎬</div>
+        <h4 style="color:var(--text-secondary)">Backend Required</h4>
+        <p style="font-size:0.85rem;margin-top:8px">Start the Python backend to generate real AI videos</p>
+        <code style="display:block;margin-top:16px;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:0.8rem">cd backend && python app.py</code>
+      </div>`;
+    document.getElementById('stat-dur').textContent = dur + 's';
+    document.getElementById('stat-fps').textContent = fps;
+    document.getElementById('stat-frames').textContent = (parseInt(dur)*parseInt(fps));
+    document.getElementById('stat-time').textContent = '—';
+  }
+
+  document.getElementById('waveform-anim').style.display = 'none';
+  btn.disabled = false;
+  btn.innerHTML = '🎬 Generate Video';
+}
+</script>
+</body>
+</html>

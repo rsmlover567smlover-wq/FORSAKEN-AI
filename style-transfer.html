@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style Transfer — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-3"></div>
+<div id="toast-container" class="toast-container"></div>
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo"><div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span></a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-gen.html">Image Gen</a></li>
+      <li><a href="enhancer.html">Enhancer</a></li>
+    </ul>
+    <div class="navbar-actions"><button class="btn btn-primary btn-sm">Get Started</button></div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon amber" style="width:56px;height:56px;font-size:1.6rem">✨</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">AI Style Transfer</h1>
+          <p style="font-size:0.9rem">Transform your photos into stunning artworks with 30+ iconic art styles</p>
+        </div>
+        <div style="margin-left:auto"><span class="badge badge-purple">30+ Styles</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:16px">📤 Upload Image</h4>
+        <div class="upload-zone" id="style-zone">
+          <div class="upload-zone-icon">✨</div>
+          <p style="margin-bottom:12px">Drop your image here</p>
+          <button class="btn btn-secondary btn-sm">Browse</button>
+          <input type="file" id="style-input" accept="image/*" style="display:none">
+        </div>
+        <div id="style-preview" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">⚙️ Style Options</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Style Strength <span class="text-purple" id="sstr-val">70%</span>
+            </label>
+            <input type="range" class="range-slider" id="style-strength" min="10" max="100" value="70"
+              oninput="document.getElementById('sstr-val').textContent=this.value+'%'">
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">Preserve Colors</label>
+            <label class="toggle"><input type="checkbox" id="preserve-color"><span class="toggle-slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">HD Output</label>
+            <label class="toggle"><input type="checkbox" id="hd-style" checked><span class="toggle-slider"></span></label>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" id="style-btn" onclick="applyStyle()" disabled>
+            ✨ Apply Style
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <!-- Style Picker Grid -->
+      <div class="card">
+        <h4 style="margin-bottom:16px">🎨 Choose Art Style</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px" id="style-grid">
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <h4>Styled Result</h4>
+          <div id="style-result-controls" style="display:none;gap:8px">
+            <a id="style-download" class="btn btn-primary btn-sm" download="forsaken-styled.png">⬇️ Download</a>
+          </div>
+        </div>
+        <div id="style-result" style="min-height:320px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:3.5rem;margin-bottom:12px">✨</div>
+            <h3 style="color:var(--text-secondary)">Upload image & pick a style</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let styleFile = null;
+let selectedStyle = null;
+
+const STYLES = [
+  { id:'van-gogh', label:'Van Gogh', emoji:'🌻', desc:'Starry Night', color:'#F59E0B' },
+  { id:'picasso', label:'Picasso', emoji:'🎭', desc:'Cubism', color:'#8B5CF6' },
+  { id:'monet', label:'Monet', emoji:'🌸', desc:'Impressionism', color:'#EC4899' },
+  { id:'dali', label:'Dalí', emoji:'🦋', desc:'Surrealism', color:'#06B6D4' },
+  { id:'rembrandt', label:'Rembrandt', emoji:'🕯️', desc:'Baroque', color:'#F59E0B' },
+  { id:'anime', label:'Anime', emoji:'🌸', desc:'Japanese Anime', color:'#EC4899' },
+  { id:'watercolor', label:'Watercolor', emoji:'💧', desc:'Fluid Painting', color:'#06B6D4' },
+  { id:'oil-paint', label:'Oil Paint', emoji:'🖌️', desc:'Classic Oil', color:'#10B981' },
+  { id:'sketch', label:'Pencil Sketch', emoji:'✏️', desc:'Hand Drawn', color:'#94A3B8' },
+  { id:'comic', label:'Comic Book', emoji:'💥', desc:'Pop Art', color:'#F59E0B' },
+  { id:'cyberpunk', label:'Cyberpunk', emoji:'⚡', desc:'Neon Future', color:'#8B5CF6' },
+  { id:'ukiyo-e', label:'Ukiyo-e', emoji:'🗻', desc:'Japanese Print', color:'#EC4899' },
+  { id:'pixel', label:'Pixel Art', emoji:'👾', desc:'8-Bit Style', color:'#06B6D4' },
+  { id:'low-poly', label:'Low Poly', emoji:'🔷', desc:'Geometric Art', color:'#8B5CF6' },
+  { id:'abstract', label:'Abstract', emoji:'🌀', desc:'Abstract Art', color:'#10B981' },
+  { id:'neon', label:'Neon Glow', emoji:'💜', desc:'Neon Lights', color:'#8B5CF6' },
+  { id:'retro', label:'Retro', emoji:'📼', desc:'80s Aesthetic', color:'#EC4899' },
+  { id:'ink-wash', label:'Ink Wash', emoji:'🖋️', desc:'Chinese Ink', color:'#94A3B8' },
+];
+
+// Build style grid
+const grid = document.getElementById('style-grid');
+STYLES.forEach(s => {
+  const btn = document.createElement('div');
+  btn.id = 'style-' + s.id;
+  btn.style.cssText = `padding:12px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);cursor:pointer;text-align:center;transition:all 0.2s;background:rgba(255,255,255,0.02)`;
+  btn.innerHTML = `<div style="font-size:1.8rem;margin-bottom:6px">${s.emoji}</div>
+    <div style="font-size:0.8rem;font-weight:700;color:var(--text-primary)">${s.label}</div>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px">${s.desc}</div>`;
+  btn.addEventListener('click', () => selectStyle(s, btn));
+  btn.addEventListener('mouseenter', () => { if(selectedStyle?.id !== s.id) btn.style.borderColor = s.color+'55'; });
+  btn.addEventListener('mouseleave', () => { if(selectedStyle?.id !== s.id) btn.style.borderColor = 'rgba(255,255,255,0.08)'; });
+  grid.appendChild(btn);
+});
+
+function selectStyle(style, btn) {
+  selectedStyle = style;
+  document.querySelectorAll('#style-grid > div').forEach(el => {
+    el.style.borderColor = 'rgba(255,255,255,0.08)';
+    el.style.background = 'rgba(255,255,255,0.02)';
+  });
+  btn.style.borderColor = style.color;
+  btn.style.background = style.color + '18';
+  showToast('Style selected: ' + style.label, 'info');
+  if (styleFile) document.getElementById('style-btn').disabled = false;
+}
+
+setupUploadZone('style-zone', 'style-input', (file) => {
+  styleFile = file;
+  previewFile(file, 'style-preview');
+  if (selectedStyle) document.getElementById('style-btn').disabled = false;
+  showToast('Image loaded! Pick a style to apply.', 'info');
+});
+
+async function applyStyle() {
+  if (!styleFile) { showToast('Upload an image first!', 'warning'); return; }
+  if (!selectedStyle) { showToast('Select a style first!', 'warning'); return; }
+  const btn = document.getElementById('style-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Applying...';
+
+  document.getElementById('style-result').innerHTML = `
+    <div style="text-align:center;padding:50px">
+      <div style="font-size:2.5rem;margin-bottom:16px">${selectedStyle.emoji}</div>
+      <div class="spinner" style="margin:0 auto 16px"></div>
+      <p style="color:var(--text-secondary)">Applying ${selectedStyle.label} style...</p>
+    </div>`;
+
+  try {
+    const res = await api.styleTransfer(
+      styleFile, selectedStyle.id,
+      parseInt(document.getElementById('style-strength').value) / 100
+    );
+    const url = res.url;
+    document.getElementById('style-result').innerHTML = `
+      <div style="width:100%">
+        <img src="${url}" style="max-width:100%;border-radius:12px;display:block;margin:0 auto">
+      </div>`;
+    document.getElementById('style-result-controls').style.display = 'flex';
+    document.getElementById('style-download').href = url;
+    showToast(`${selectedStyle.label} style applied! ✨`, 'success');
+  } catch(e) {
+    document.getElementById('style-result').innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <div style="font-size:3rem;margin-bottom:12px">${selectedStyle.emoji}</div>
+        <h4 style="color:var(--text-secondary)">${selectedStyle.label} Style Preview</h4>
+        <p style="font-size:0.85rem;margin-top:8px">Connect backend for real style transfer</p>
+        <code style="display:block;margin-top:16px;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:0.8rem">cd backend && python app.py</code>
+      </div>`;
+    showToast('Demo mode: Connect backend for real style transfer', 'info');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '✨ Apply Style';
+}
+</script>
+</body>
+</html>

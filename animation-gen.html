@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animation Studio — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-3"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo">
+      <div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="video-gen.html">Video Gen</a></li>
+      <li><a href="gif-maker.html">GIF Maker</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn btn-primary btn-sm">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon pink" style="width:56px;height:56px;font-size:1.6rem">🎞️</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">Animation Studio</h1>
+          <p style="font-size:0.9rem">Generate fluid AI animations or bring still images to life</p>
+        </div>
+        <div style="margin-left:auto">
+          <span class="badge badge-emerald">✨ New</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <!-- MODE TABS -->
+      <div class="card">
+        <div class="tabs" data-tabs style="margin-bottom:20px">
+          <button class="tab-btn active" data-tab="text2anim">Text → Anim</button>
+          <button class="tab-btn" data-tab="img2anim">Image → Anim</button>
+        </div>
+
+        <!-- Text to Animation -->
+        <div data-panel="text2anim">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group">
+              <label class="form-label">Animation Prompt</label>
+              <textarea class="form-textarea" id="anim-prompt" placeholder="A phoenix rising from flames, wings spread wide, glowing feathers, epic motion..." style="min-height:100px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Animation Style</label>
+              <select class="form-select" id="anim-style">
+                <option value="2d-cartoon">🎨 2D Cartoon</option>
+                <option value="3d-render">🔷 3D Render</option>
+                <option value="anime">🌸 Anime</option>
+                <option value="realistic">📷 Realistic</option>
+                <option value="pixel">👾 Pixel Art</option>
+                <option value="watercolor">💧 Watercolor</option>
+                <option value="stop-motion">🎭 Stop Motion</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="display:flex;justify-content:space-between">
+                Frames <span class="text-pink" id="frames-val">24</span>
+              </label>
+              <input type="range" class="range-slider" id="anim-frames" min="12" max="120" value="24" step="12"
+                oninput="document.getElementById('frames-val').textContent=this.value">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <label class="form-label" style="margin:0">Loop Animation</label>
+              <label class="toggle"><input type="checkbox" id="anim-loop" checked><span class="toggle-slider"></span></label>
+            </div>
+            <button class="btn btn-primary btn-full btn-lg" onclick="generateAnimation()">🎞️ Generate Animation</button>
+          </div>
+        </div>
+
+        <!-- Image to Animation -->
+        <div data-panel="img2anim" style="display:none">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="upload-zone" id="anim-upload-zone">
+              <div class="upload-zone-icon">🖼️</div>
+              <p>Drop image to animate</p>
+              <input type="file" id="anim-file-input" accept="image/*" style="display:none">
+            </div>
+            <div id="anim-preview"></div>
+            <div class="form-group">
+              <label class="form-label">Motion Type</label>
+              <select class="form-select" id="motion-type">
+                <option value="zoom">🔍 Zoom In/Out</option>
+                <option value="pan">↔️ Camera Pan</option>
+                <option value="rotate">🔄 Rotate</option>
+                <option value="parallax">🌊 Parallax</option>
+                <option value="breathing">💨 Breathing</option>
+                <option value="float">🎈 Float</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="display:flex;justify-content:space-between">
+                Motion Strength <span class="text-pink" id="motion-val">5</span>
+              </label>
+              <input type="range" class="range-slider" id="motion-strength" min="1" max="10" value="5"
+                oninput="document.getElementById('motion-val').textContent=this.value">
+            </div>
+            <button class="btn btn-primary btn-full btn-lg" id="img2anim-btn" onclick="animateImage()" disabled>🎞️ Animate Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>Animation Preview</h4>
+          <span class="badge badge-pink" id="anim-status" style="display:none">● Rendering</span>
+        </div>
+        <div id="anim-result" style="min-height:400px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px;animation:float 3s ease-in-out infinite">🎞️</div>
+            <h3 style="color:var(--text-secondary)">Your animation appears here</h3>
+            <p style="font-size:0.85rem">Enter a prompt or upload an image to animate</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">🎬 Animation Presets</h4>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <button class="btn btn-secondary btn-sm" onclick="setAnimPreset('fire','A campfire with realistic dancing flames')">🔥 Fire</button>
+          <button class="btn btn-secondary btn-sm" onclick="setAnimPreset('water','Ocean waves crashing on rocky shore')">🌊 Waves</button>
+          <button class="btn btn-secondary btn-sm" onclick="setAnimPreset('lightning','Lightning storm with purple clouds')">⚡ Storm</button>
+          <button class="btn btn-secondary btn-sm" onclick="setAnimPreset('galaxy','Rotating galaxy with stars and nebula')">🌌 Galaxy</button>
+          <button class="btn btn-secondary btn-sm" onclick="setAnimPreset('flower','Time-lapse flower blooming in sunlight')">🌸 Bloom</button>
+          <button class="btn btn-secondary btn-sm" onclick="setAnimPreset('matrix','Green matrix code rain falling')">💻 Matrix</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let animFile = null;
+
+setupTabs();
+setupUploadZone('anim-upload-zone', 'anim-file-input', (file) => {
+  animFile = file;
+  previewFile(file, 'anim-preview');
+  document.getElementById('img2anim-btn').disabled = false;
+  showToast('Image loaded! Ready to animate.', 'info');
+});
+
+function setAnimPreset(key, prompt) {
+  document.getElementById('anim-prompt').value = prompt;
+  showToast('Preset loaded: ' + prompt.slice(0,30) + '...', 'info');
+}
+
+async function generateAnimation() {
+  const prompt = document.getElementById('anim-prompt').value.trim();
+  if (!prompt) { showToast('Please enter an animation prompt!', 'warning'); return; }
+
+  document.getElementById('anim-status').style.display = 'flex';
+  document.getElementById('anim-result').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">Generating your animation...</p>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">Rendering ${document.getElementById('frames-val').textContent} frames</p>
+    </div>`;
+
+  try {
+    const res = await api.generateAnimation({
+      prompt,
+      frames: parseInt(document.getElementById('anim-frames').value),
+      style: document.getElementById('anim-style').value,
+      loop: document.getElementById('anim-loop').checked
+    });
+    displayAnimResult(res.url || res.gif_url);
+  } catch(e) {
+    showToast('Demo mode: Connect backend for real animations', 'info');
+    showDemoAnimation();
+  }
+  document.getElementById('anim-status').style.display = 'none';
+}
+
+async function animateImage() {
+  if (!animFile) return;
+  document.getElementById('anim-status').style.display = 'flex';
+  document.getElementById('anim-result').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">Bringing your image to life...</p>
+    </div>`;
+  try {
+    const fd = new FormData();
+    fd.append('image', animFile);
+    fd.append('motion', document.getElementById('motion-type').value);
+    fd.append('strength', document.getElementById('motion-strength').value);
+    const res = await api.request('/animation/from-image', { method: 'POST', body: fd });
+    displayAnimResult(res.url);
+  } catch(e) {
+    showToast('Demo mode: Connect backend for real animation', 'info');
+    showDemoAnimation();
+  }
+  document.getElementById('anim-status').style.display = 'none';
+}
+
+function displayAnimResult(url) {
+  const isGif = url && url.endsWith('.gif');
+  document.getElementById('anim-result').innerHTML = `
+    <div style="width:100%">
+      ${isGif
+        ? `<img src="${url}" style="max-width:100%;border-radius:12px">`
+        : `<video src="${url}" autoplay loop muted style="max-width:100%;border-radius:12px"></video>`}
+      <div style="display:flex;gap:12px;margin-top:16px;justify-content:center">
+        <a href="${url}" download="forsaken-animation" class="btn btn-primary">⬇️ Download</a>
+        <a href="gif-maker.html" class="btn btn-secondary">🌀 Convert to GIF</a>
+      </div>
+    </div>`;
+  showToast('Animation complete! 🎞️', 'success');
+}
+
+function showDemoAnimation() {
+  document.getElementById('anim-result').innerHTML = `
+    <div style="text-align:center;padding:40px">
+      <div style="font-size:3rem;margin-bottom:16px">🎞️</div>
+      <h4 style="color:var(--text-secondary)">Backend Required</h4>
+      <p style="font-size:0.85rem;margin-top:8px">Start the Python backend to generate real animations</p>
+      <code style="display:block;margin-top:16px;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:0.8rem">cd backend && python app.py</code>
+    </div>`;
+}
+</script>
+</body>
+</html>

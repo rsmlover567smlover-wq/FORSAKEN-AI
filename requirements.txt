@@ -1,0 +1,32 @@
+# ============================================================
+# FORSAKEN AI — Python Dependencies
+# ============================================================
+
+# Core
+flask==3.0.3
+flask-cors==4.0.1
+python-dotenv==1.0.1
+requests==2.32.3
+Pillow==12.2.0
+gunicorn==22.0.0
+
+# AI / ML (install as needed)
+openai==1.54.0          # OpenAI DALL-E 3
+replicate==0.34.1       # Replicate.com models
+# stability-sdk removed: direct Stability API calls are used instead of the SDK
+grpcio==1.80.0          # Python 3.14 compatible gRPC wheel
+
+# Background removal
+rembg==2.0.75           # Local background removal (no API key needed)
+onnxruntime==1.25.1     # Required by rembg
+
+# Image super-resolution (optional)
+# realesrgan==0.3.0     # Real-ESRGAN upscaling
+# basicsr==1.4.2
+
+# GIF processing
+imageio==2.35.1
+imageio[ffmpeg]
+
+# Utilities
+numpy==2.4.4

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIF Maker — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-2"></div>
+<div id="toast-container" class="toast-container"></div>
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo"><div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span></a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="animation-gen.html">Animation</a></li>
+      <li><a href="video-gen.html">Video Gen</a></li>
+    </ul>
+    <div class="navbar-actions"><button class="btn btn-primary btn-sm">Get Started</button></div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon emerald" style="width:56px;height:56px;font-size:1.6rem">🌀</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">GIF Creator</h1>
+          <p style="font-size:0.9rem">Combine images into animated GIFs or generate AI-powered GIFs from prompts</p>
+        </div>
+        <div style="margin-left:auto"><span class="badge badge-emerald">✓ Looping GIFs</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <div class="tabs" data-tabs style="margin-bottom:20px">
+          <button class="tab-btn active" data-tab="images2gif">Images → GIF</button>
+          <button class="tab-btn" data-tab="ai2gif">AI → GIF</button>
+        </div>
+
+        <!-- Images to GIF -->
+        <div data-panel="images2gif">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="upload-zone" id="gif-zone" style="padding:24px">
+              <div class="upload-zone-icon" style="font-size:2rem">🖼️</div>
+              <p style="font-size:0.85rem;margin-bottom:10px">Drop multiple images here</p>
+              <button class="btn btn-secondary btn-sm">Browse Files</button>
+              <input type="file" id="gif-input" accept="image/*" multiple style="display:none">
+            </div>
+            <div id="gif-frames-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+
+        <!-- AI GIF -->
+        <div data-panel="ai2gif" style="display:none">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group">
+              <label class="form-label">GIF Prompt</label>
+              <textarea class="form-textarea" id="gif-prompt" placeholder="A bouncing rubber ball, looping animation, colorful..." style="min-height:90px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">GIF Style</label>
+              <select class="form-select" id="gif-style">
+                <option value="cartoon">🎨 Cartoon</option>
+                <option value="pixel">👾 Pixel Art</option>
+                <option value="realistic">📷 Realistic</option>
+                <option value="anime">🌸 Anime</option>
+                <option value="abstract">🌀 Abstract</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">⚙️ GIF Options</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Speed (FPS) <span class="text-emerald" id="fps-val">12</span>
+            </label>
+            <input type="range" class="range-slider" id="gif-fps" min="5" max="30" value="12"
+              oninput="document.getElementById('fps-val').textContent=this.value">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Size</label>
+            <select class="form-select" id="gif-size">
+              <option value="320">320px (Small)</option>
+              <option value="480" selected>480px (Medium)</option>
+              <option value="640">640px (Large)</option>
+              <option value="800">800px (HD)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Loop Count</label>
+            <select class="form-select" id="gif-loop">
+              <option value="0">♾️ Infinite Loop</option>
+              <option value="1">1x Play</option>
+              <option value="3">3x Repeat</option>
+              <option value="5">5x Repeat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Transition Effect</label>
+            <select class="form-select" id="gif-transition">
+              <option value="none">None (Cut)</option>
+              <option value="fade">Fade</option>
+              <option value="slide">Slide</option>
+              <option value="zoom">Zoom</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" id="gif-btn" onclick="createGIF()">
+            🌀 Create GIF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>GIF Preview</h4>
+          <div id="gif-controls" style="display:none;gap:8px">
+            <a id="gif-download" class="btn btn-primary btn-sm" download="forsaken.gif">⬇️ Download GIF</a>
+          </div>
+        </div>
+        <div id="gif-result" style="min-height:380px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px;animation:float 2s ease-in-out infinite">🌀</div>
+            <h3 style="color:var(--text-secondary)">Your GIF appears here</h3>
+            <p>Upload images or use AI to create a GIF</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:12px">📋 Frames Preview</h4>
+        <div id="frames-preview" style="display:flex;gap:10px;flex-wrap:wrap">
+          <p style="color:var(--text-muted);font-size:0.85rem">No frames loaded yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+setupTabs();
+const api = new ForsakenAPI();
+let gifFiles = [];
+
+const gifZone = document.getElementById('gif-zone');
+const gifInput = document.getElementById('gif-input');
+
+gifZone.addEventListener('click', () => gifInput.click());
+gifZone.addEventListener('dragover', e => { e.preventDefault(); gifZone.classList.add('dragover'); });
+gifZone.addEventListener('dragleave', () => gifZone.classList.remove('dragover'));
+gifZone.addEventListener('drop', e => {
+  e.preventDefault(); gifZone.classList.remove('dragover');
+  addFiles([...e.dataTransfer.files]);
+});
+gifInput.addEventListener('change', () => addFiles([...gifInput.files]));
+
+function addFiles(files) {
+  const images = files.filter(f => f.type.startsWith('image/'));
+  gifFiles = [...gifFiles, ...images];
+  renderFrames();
+  showToast(`${images.length} frame(s) added. Total: ${gifFiles.length}`, 'success');
+}
+
+function renderFrames() {
+  const list = document.getElementById('gif-frames-list');
+  const preview = document.getElementById('frames-preview');
+  if (!gifFiles.length) {
+    list.innerHTML = '';
+    preview.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem">No frames loaded yet</p>';
+    return;
+  }
+  list.innerHTML = `<p style="font-size:0.82rem;color:var(--text-muted)">${gifFiles.length} frame(s) loaded</p>`;
+  preview.innerHTML = gifFiles.map((f, i) => {
+    const url = URL.createObjectURL(f);
+    return `<div style="position:relative">
+      <img src="${url}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid rgba(139,92,246,0.3)">
+      <div style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.7rem"
+        onclick="removeFrame(${i})">✕</div>
+      <div style="position:absolute;bottom:2px;left:2px;font-size:0.65rem;background:rgba(0,0,0,0.7);padding:1px 4px;border-radius:3px">${i+1}</div>
+    </div>`;
+  }).join('');
+}
+
+function removeFrame(i) {
+  gifFiles.splice(i, 1);
+  renderFrames();
+}
+
+async function createGIF() {
+  const activeTab = document.querySelector('[data-tabs] .tab-btn.active')?.dataset.tab;
+  const isAI = activeTab === 'ai2gif';
+
+  if (!isAI && gifFiles.length < 2) {
+    showToast('Upload at least 2 images for a GIF!', 'warning'); return;
+  }
+  if (isAI && !document.getElementById('gif-prompt').value.trim()) {
+    showToast('Enter a GIF prompt!', 'warning'); return;
+  }
+
+  const btn = document.getElementById('gif-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Creating...';
+
+  document.getElementById('gif-result').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">Building your GIF...</p>
+    </div>`;
+
+  try {
+    let res;
+    if (isAI) {
+      res = await api.generateAnimation({
+        prompt: document.getElementById('gif-prompt').value,
+        style: document.getElementById('gif-style').value,
+        frames: 24, loop: true
+      });
+    } else {
+      res = await api.createGIF(gifFiles, {
+        fps: document.getElementById('gif-fps').value,
+        loop: document.getElementById('gif-loop').value,
+        width: document.getElementById('gif-size').value,
+        transition: document.getElementById('gif-transition').value
+      });
+    }
+    const url = res.url || res.gif_url;
+    document.getElementById('gif-result').innerHTML = `
+      <div style="text-align:center">
+        <img src="${url}" style="max-width:100%;border-radius:12px;border:1px solid rgba(255,255,255,0.08)" alt="Generated GIF">
+      </div>`;
+    document.getElementById('gif-controls').style.display = 'flex';
+    document.getElementById('gif-download').href = url;
+    showToast('GIF created! 🌀', 'success');
+  } catch(e) {
+    document.getElementById('gif-result').innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <div style="font-size:3rem;margin-bottom:16px">🌀</div>
+        <h4 style="color:var(--text-secondary)">Backend Required</h4>
+        <p style="font-size:0.85rem;margin-top:8px">Start the Python backend to create real GIFs</p>
+        <code style="display:block;margin-top:16px;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:0.8rem">cd backend && python app.py</code>
+      </div>`;
+    showToast('Demo mode: Connect backend for real GIF creation', 'info');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '🌀 Create GIF';
+}
+</script>
+</body>
+</html>

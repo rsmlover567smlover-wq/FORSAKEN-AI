@@ -1,0 +1,232 @@
+# ============================================================
+# FORSAKEN AI — Background Remover page (bg-remover.html)
+# ============================================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Background Remover — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-1"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo">
+      <div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-gen.html">Image Gen</a></li>
+      <li><a href="enhancer.html">Enhancer</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn btn-primary btn-sm">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon pink" style="width:56px;height:56px;font-size:1.6rem">🪄</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">Background Remover</h1>
+          <p style="font-size:0.9rem">Remove any background with pixel-perfect AI precision in seconds</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px">
+          <span class="badge badge-pink">⚡ 1-Click Remove</span>
+          <span class="badge badge-emerald">✓ HD Output</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:20px">🖼️ Upload Image</h4>
+        <div class="upload-zone" id="upload-zone">
+          <div class="upload-zone-icon">🪄</div>
+          <h4 style="margin-bottom:8px">Drop your image here</h4>
+          <p style="font-size:0.85rem;margin-bottom:16px">Supports JPG, PNG, WEBP (max 10MB)</p>
+          <button class="btn btn-secondary btn-sm">Browse File</button>
+          <input type="file" id="file-input" accept="image/*" style="display:none">
+        </div>
+        <div id="preview-area" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">⚙️ Output Options</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="form-group">
+            <label class="form-label">Output Format</label>
+            <select class="form-select" id="output-format">
+              <option value="png">PNG (Transparent)</option>
+              <option value="webp">WEBP (Transparent)</option>
+              <option value="jpg-white">JPG (White BG)</option>
+              <option value="jpg-black">JPG (Black BG)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Replace Background</label>
+            <select class="form-select" id="bg-replace" onchange="toggleCustomColor(this.value)">
+              <option value="transparent">Transparent</option>
+              <option value="white">White</option>
+              <option value="black">Black</option>
+              <option value="blur">Blur Original</option>
+              <option value="gradient">Purple Gradient</option>
+              <option value="custom">Custom Color</option>
+            </select>
+          </div>
+          <div class="form-group" id="custom-color-group" style="display:none">
+            <label class="form-label">Custom Color</label>
+            <input type="color" id="custom-color" value="#8B5CF6"
+              style="width:100%;height:40px;border:none;border-radius:8px;cursor:pointer;background:none">
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">Refine Edges</label>
+            <label class="toggle"><input type="checkbox" id="refine-edges" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <label class="form-label" style="margin:0">Hair Detail Mode</label>
+            <label class="toggle"><input type="checkbox" id="hair-mode"><span class="toggle-slider"></span></label>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" id="remove-btn" onclick="removeBackground()" disabled>
+            🪄 Remove Background
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>Before / After</h4>
+          <div id="compare-tabs" class="tabs" style="display:none">
+            <button class="tab-btn active" onclick="showView('before',this)">Original</button>
+            <button class="tab-btn" onclick="showView('after',this)">Removed</button>
+            <button class="tab-btn" onclick="showView('side',this)">Side by Side</button>
+          </div>
+        </div>
+        <div id="result-area" style="min-height:400px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px">🪄</div>
+            <h3 style="color:var(--text-secondary)">Upload an image to begin</h3>
+            <p style="font-size:0.85rem">AI will detect and remove the background instantly</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:12px">💡 Tips for Best Results</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--text-secondary)"><span style="color:var(--accent-emerald)">✓</span><span>Use clear, well-lit images</span></div>
+          <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--text-secondary)"><span style="color:var(--accent-emerald)">✓</span><span>High contrast with background</span></div>
+          <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--text-secondary)"><span style="color:var(--accent-emerald)">✓</span><span>Enable Hair Mode for portraits</span></div>
+          <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--text-secondary)"><span style="color:var(--accent-emerald)">✓</span><span>PNG format for transparency</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let currentFile = null;
+let originalUrl = null;
+let resultUrl   = null;
+
+function toggleCustomColor(val) {
+  document.getElementById('custom-color-group').style.display = val === 'custom' ? 'block' : 'none';
+}
+
+setupUploadZone('upload-zone', 'file-input', (file) => {
+  currentFile = file;
+  previewFile(file, 'preview-area');
+  document.getElementById('remove-btn').disabled = false;
+  showToast('Image loaded! Ready to remove background.', 'info');
+});
+
+function showView(view, btn) {
+  document.querySelectorAll('#compare-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const area = document.getElementById('result-area');
+
+  const checkerBg = 'repeating-conic-gradient(#333 0% 25%,#222 0% 50%) 0 0/20px 20px';
+
+  if (view === 'before' && originalUrl) {
+    area.innerHTML = `<img src="${originalUrl}" style="max-width:100%;border-radius:12px">`;
+  } else if (view === 'after' && resultUrl) {
+    area.innerHTML = `
+      <div style="background:${checkerBg};border-radius:12px;overflow:hidden;width:100%">
+        <img src="${resultUrl}" style="max-width:100%;display:block">
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;justify-content:center">
+        <a href="${resultUrl}" download="forsaken-nobg.png" class="btn btn-primary">⬇️ Download PNG</a>
+        <button onclick="showView('side', document.querySelector('#compare-tabs .tab-btn:nth-child(3)'))" class="btn btn-secondary">🔀 Compare</button>
+      </div>`;
+  } else if (view === 'side' && originalUrl && resultUrl) {
+    area.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%">
+        <div>
+          <p style="text-align:center;font-size:0.75rem;margin-bottom:8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">ORIGINAL</p>
+          <img src="${originalUrl}" style="width:100%;border-radius:8px">
+        </div>
+        <div>
+          <p style="text-align:center;font-size:0.75rem;margin-bottom:8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">REMOVED</p>
+          <div style="background:${checkerBg};border-radius:8px;overflow:hidden">
+            <img src="${resultUrl}" style="width:100%;display:block">
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+async function removeBackground() {
+  if (!currentFile) { showToast('Please upload an image first!', 'warning'); return; }
+  const btn = document.getElementById('remove-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Processing...';
+
+  const reader = new FileReader();
+  reader.onload = e => { originalUrl = e.target.result; };
+  reader.readAsDataURL(currentFile);
+
+  document.getElementById('result-area').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">AI is analyzing your image...</p>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">Detecting edges with neural networks</p>
+    </div>`;
+
+  try {
+    const res = await api.removeBackground(currentFile);
+    resultUrl = res.url;
+  } catch(e) {
+    resultUrl = originalUrl;
+    showToast('Demo mode: Connect backend for real BG removal', 'info');
+  }
+
+  document.getElementById('compare-tabs').style.display = 'flex';
+  const afterBtn = document.querySelector('#compare-tabs .tab-btn:nth-child(2)');
+  showView('after', afterBtn);
+  showToast('Background removed successfully! ✨', 'success');
+  btn.disabled = false;
+  btn.innerHTML = '🪄 Remove Background';
+}
+</script>
+</body>
+</html>

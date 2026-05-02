@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Image Generator — Forsaken AI</title>
+<meta name="description" content="Generate stunning AI images from text prompts with Forsaken AI.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">FORSAKEN</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-edit.html">Editor</a></li>
+      <li><a href="bg-remover.html">BG Remover</a></li>
+      <li><a href="video-gen.html">Video</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Login coming soon!','info')">Log In</button>
+      <button class="btn btn-primary btn-sm">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <!-- HEADER -->
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+        <a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon purple" style="width:56px;height:56px;font-size:1.6rem;flex-shrink:0">🎨</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">AI Image Generator</h1>
+          <p style="font-size:0.9rem">Describe anything and watch AI bring it to life in seconds</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px">
+          <span class="badge badge-purple">⚡ Fast Mode</span>
+          <span class="badge badge-cyan">HD Quality</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="tool-body container">
+    <!-- SIDEBAR -->
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:20px">⚙️ Settings</h4>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="form-group">
+            <label class="form-label">Your Prompt</label>
+            <textarea class="form-textarea" id="prompt" placeholder="A mystical dragon soaring over neon-lit cyberpunk city at night, ultra-realistic, 8K..." style="min-height:100px"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Negative Prompt</label>
+            <textarea class="form-textarea" id="neg-prompt" placeholder="blurry, low quality, watermark, text..." style="min-height:60px"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Style</label>
+            <select class="form-select" id="style">
+              <option value="photorealistic">📷 Photorealistic</option>
+              <option value="digital-art">🎨 Digital Art</option>
+              <option value="anime">🌸 Anime</option>
+              <option value="oil-painting">🖌️ Oil Painting</option>
+              <option value="watercolor">💧 Watercolor</option>
+              <option value="sketch">✏️ Sketch</option>
+              <option value="3d-render">🔷 3D Render</option>
+              <option value="pixel-art">👾 Pixel Art</option>
+              <option value="cyberpunk">⚡ Cyberpunk</option>
+              <option value="fantasy">🔮 Fantasy</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Image Size</label>
+            <select class="form-select" id="size">
+              <option value="512x512">512 × 512 (Square)</option>
+              <option value="1024x1024" selected>1024 × 1024 (Square HD)</option>
+              <option value="1024x1792">1024 × 1792 (Portrait)</option>
+              <option value="1792x1024">1792 × 1024 (Landscape)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Quality</label>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-secondary btn-sm" id="q-standard" onclick="setQuality('standard',this)" style="flex:1">Standard</button>
+              <button class="btn btn-primary btn-sm" id="q-hd" onclick="setQuality('hd',this)" style="flex:1">HD ✨</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Number of Images <span id="count-val" class="text-purple">4</span>
+            </label>
+            <input type="range" class="range-slider" id="img-count" min="1" max="4" value="4"
+              oninput="document.getElementById('count-val').textContent=this.value">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Creativity <span id="cfg-val" class="text-purple">7</span>
+            </label>
+            <input type="range" class="range-slider" id="cfg-scale" min="1" max="15" value="7"
+              oninput="document.getElementById('cfg-val').textContent=this.value">
+          </div>
+
+          <!-- Quick Prompts -->
+          <div>
+            <label class="form-label">Quick Prompts</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPrompt('A majestic lion in golden savanna, hyper realistic')">🦁 Lion</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPrompt('Futuristic city skyline at sunset, neon lights')">🌆 City</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPrompt('Magical forest with glowing mushrooms at night')">🌲 Forest</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPrompt('Ancient samurai warrior in cherry blossom storm')">⚔️ Samurai</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPrompt('Deep space nebula with colorful galaxies')">🌌 Space</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setPrompt('Crystal palace underwater with fish swimming')">🐠 Ocean</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" id="generate-btn" onclick="generateImages()">
+            🎨 Generate Images
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT AREA -->
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>Generated Images</h4>
+          <div style="display:flex;gap:8px" id="result-actions" style="display:none">
+            <button class="btn btn-secondary btn-sm" onclick="clearResults()">🗑️ Clear</button>
+          </div>
+        </div>
+        <div id="result-area">
+          <div class="result-placeholder" style="min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+            <div style="font-size:4rem">🎨</div>
+            <h3 style="color:var(--text-secondary)">Your creations appear here</h3>
+            <p>Enter a prompt and click Generate to create AI images</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px">
+              <span class="tag">✓ Photorealistic</span>
+              <span class="tag">✓ 10+ Styles</span>
+              <span class="tag">✓ Up to 4K</span>
+              <span class="tag">✓ 4 images at once</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="card">
+        <h4 style="margin-bottom:16px">🕐 Recent Generations</h4>
+        <div id="history-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px">
+          <div style="color:var(--text-muted);font-size:0.85rem;grid-column:1/-1">No history yet. Generate your first image!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let quality = 'hd';
+let history = [];
+
+function setQuality(q, btn) {
+  quality = q;
+  document.getElementById('q-standard').className = 'btn btn-secondary btn-sm';
+  document.getElementById('q-hd').className = 'btn btn-secondary btn-sm';
+  btn.className = 'btn btn-primary btn-sm';
+  document.getElementById('q-standard').style.flex = '1';
+  document.getElementById('q-hd').style.flex = '1';
+}
+
+function setPrompt(text) {
+  document.getElementById('prompt').value = text;
+  document.getElementById('prompt').focus();
+}
+
+function clearResults() {
+  document.getElementById('result-area').innerHTML = `
+    <div class="result-placeholder" style="min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+      <div style="font-size:4rem">🎨</div>
+      <h3 style="color:var(--text-secondary)">Your creations appear here</h3>
+      <p>Enter a prompt and click Generate to create AI images</p>
+    </div>`;
+}
+
+async function generateImages() {
+  const prompt = document.getElementById('prompt').value.trim();
+  if (!prompt) { showToast('Please enter a prompt!', 'warning'); return; }
+
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Generating...';
+
+  document.getElementById('result-area').innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:24px;padding:80px 40px">
+      <div class="glow-ring" style="width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;background:rgba(139,92,246,0.1)">🎨</div>
+      <div class="spinner"></div>
+      <p style="color:var(--text-secondary)">AI is painting your vision...</p>
+      <div class="progress-bar" style="width:300px"><div class="progress-fill" id="gen-progress" style="width:0%;transition:width 3s ease"></div></div>
+    </div>`;
+
+  // Animate progress bar
+  setTimeout(() => { const p = document.getElementById('gen-progress'); if(p) p.style.width='85%'; }, 100);
+
+  try {
+    const count = parseInt(document.getElementById('img-count').value);
+    const results = [];
+
+    // Demo: generate multiple placeholder images (replace with real API call)
+    for (let i = 0; i < count; i++) {
+      try {
+        const res = await api.generateImage({
+          prompt,
+          style: document.getElementById('style').value,
+          size: document.getElementById('size').value,
+          quality,
+          negative_prompt: document.getElementById('neg-prompt').value
+        });
+        if (res.url) results.push(res.url);
+      } catch(e) {
+        // Use demo placeholder if API not available
+        const seed = Math.floor(Math.random()*10000);
+        results.push(`https://picsum.photos/seed/${seed}/512/512`);
+      }
+    }
+
+    // Show results grid
+    const grid = results.map((url, i) => `
+      <div style="position:relative;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+        <img src="${url}" alt="Generated ${i+1}" style="width:100%;border-radius:12px;display:block" loading="lazy">
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,0.8));display:flex;gap:8px;opacity:0;transition:opacity 0.2s" class="img-overlay">
+          <a href="${url}" download="forsaken-${Date.now()}-${i}.jpg" class="btn btn-primary btn-sm" style="flex:1;font-size:0.78rem">⬇ Download</a>
+          <button onclick="useForEdit('${url}')" class="btn btn-secondary btn-sm" style="font-size:0.78rem">✏️ Edit</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('result-area').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">${grid}</div>`;
+
+    // Add hover listeners
+    document.querySelectorAll('.img-overlay').forEach(ov => {
+      ov.parentElement.addEventListener('mouseenter', () => ov.style.opacity = '1');
+      ov.parentElement.addEventListener('mouseleave', () => ov.style.opacity = '0');
+    });
+
+    // Add to history
+    history = [...results, ...history].slice(0, 20);
+    renderHistory();
+
+    document.getElementById('result-actions').style.display = 'flex';
+    showToast(`✨ ${count} image${count>1?'s':''} generated!`, 'success');
+
+  } catch(err) {
+    showToast('Generation failed: ' + err.message, 'error');
+    clearResults();
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🎨 Generate Images';
+}
+
+function renderHistory() {
+  const grid = document.getElementById('history-grid');
+  if (!history.length) return;
+  grid.innerHTML = history.map(url => `
+    <img src="${url}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.08)"
+      onclick="window.open('${url}','_blank')" title="Click to open full size">`
+  ).join('');
+}
+
+function useForEdit(url) {
+  localStorage.setItem('forsaken_edit_url', url);
+  window.location.href = 'image-edit.html';
+}
+
+// Ctrl+Enter to generate
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generateImages();
+});
+</script>
+</body>
+</html>

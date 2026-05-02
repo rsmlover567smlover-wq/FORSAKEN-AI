@@ -1,0 +1,309 @@
+/* ============================================================
+   FORSAKEN AI — Animations Stylesheet
+   ============================================================ */
+
+/* ─── Keyframes ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+  50%       { box-shadow: 0 0 50px rgba(139, 92, 246, 0.7); }
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(139, 92, 246, 0.2); }
+  50%       { border-color: rgba(139, 92, 246, 0.6); }
+}
+
+@keyframes textShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-16px); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-12px) rotate(2deg); }
+  66%       { transform: translateY(-6px) rotate(-1deg); }
+}
+
+@keyframes rotateGlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@keyframes shimmerLoad {
+  0%   { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes progressGrow {
+  from { width: 0%; }
+  to   { width: var(--target-width, 100%); }
+}
+
+@keyframes waveform {
+  0%, 100% { transform: scaleY(0.3); }
+  50%       { transform: scaleY(1); }
+}
+
+@keyframes ripple {
+  0%   { transform: scale(0); opacity: 1; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* ─── Utility Animation Classes ─── */
+.animate-fadeInUp    { animation: fadeInUp 0.6s ease both; }
+.animate-fadeInDown  { animation: fadeInDown 0.6s ease both; }
+.animate-fadeInLeft  { animation: fadeInLeft 0.6s ease both; }
+.animate-fadeInRight { animation: fadeInRight 0.6s ease both; }
+.animate-fadeIn      { animation: fadeIn 0.4s ease both; }
+.animate-scaleIn     { animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-float       { animation: float 4s ease-in-out infinite; }
+.animate-floatSlow   { animation: floatSlow 6s ease-in-out infinite; }
+.animate-pulse       { animation: pulse 2s ease-in-out infinite; }
+.animate-glowPulse   { animation: glowPulse 2s ease-in-out infinite; }
+
+/* ─── Delay Helpers ─── */
+.delay-100  { animation-delay: 0.1s; }
+.delay-200  { animation-delay: 0.2s; }
+.delay-300  { animation-delay: 0.3s; }
+.delay-400  { animation-delay: 0.4s; }
+.delay-500  { animation-delay: 0.5s; }
+.delay-600  { animation-delay: 0.6s; }
+.delay-700  { animation-delay: 0.7s; }
+.delay-800  { animation-delay: 0.8s; }
+.delay-1000 { animation-delay: 1s; }
+
+/* ─── Scroll Reveal (JS-driven) ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+/* ─── Hero Gradient Text Shimmer ─── */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #8B5CF6 0%,
+    #06B6D4 25%,
+    #EC4899 50%,
+    #8B5CF6 75%,
+    #06B6D4 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: textShimmer 4s linear infinite;
+}
+
+/* ─── Glowing Ring ─── */
+.glow-ring {
+  position: relative;
+}
+.glow-ring::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, #8B5CF6, #06B6D4, #EC4899, #8B5CF6);
+  z-index: -1;
+  animation: rotateGlow 3s linear infinite;
+  filter: blur(4px);
+  opacity: 0.7;
+}
+
+/* ─── Skeleton Loading ─── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.03) 25%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.03) 75%
+  );
+  background-size: 1000px 100%;
+  animation: shimmerLoad 1.5s infinite;
+  border-radius: var(--border-radius-sm);
+}
+
+/* ─── Typewriter Cursor ─── */
+.typewriter-cursor::after {
+  content: '|';
+  color: var(--accent-purple);
+  animation: blink 0.7s step-end infinite;
+}
+
+/* ─── Button Ripple ─── */
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple .ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  animation: ripple 0.6s linear;
+  pointer-events: none;
+}
+
+/* ─── Waveform Bars (for video/audio tools) ─── */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 32px;
+}
+.waveform-bar {
+  width: 4px;
+  background: var(--accent-purple);
+  border-radius: 2px;
+  animation: waveform 0.8s ease-in-out infinite;
+}
+.waveform-bar:nth-child(1) { animation-delay: 0.0s; height: 40%; }
+.waveform-bar:nth-child(2) { animation-delay: 0.1s; height: 80%; }
+.waveform-bar:nth-child(3) { animation-delay: 0.2s; height: 60%; }
+.waveform-bar:nth-child(4) { animation-delay: 0.3s; height: 100%; }
+.waveform-bar:nth-child(5) { animation-delay: 0.4s; height: 70%; }
+.waveform-bar:nth-child(6) { animation-delay: 0.5s; height: 50%; }
+.waveform-bar:nth-child(7) { animation-delay: 0.6s; height: 90%; }
+
+/* ─── Card 3D Tilt Effect ─── */
+.tilt-card {
+  transform-style: preserve-3d;
+  transform: perspective(1000px);
+  transition: transform 0.1s linear;
+}
+
+/* ─── Neon Text ─── */
+.neon-text {
+  color: var(--accent-purple);
+  text-shadow:
+    0 0 7px rgba(139, 92, 246, 0.8),
+    0 0 20px rgba(139, 92, 246, 0.5),
+    0 0 40px rgba(139, 92, 246, 0.3);
+}
+
+/* ─── Page Transition ─── */
+.page-enter {
+  animation: fadeInUp 0.4s ease both;
+}
+
+/* ─── Gradient Border ─── */
+.gradient-border {
+  position: relative;
+  border-radius: var(--border-radius);
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #8B5CF6, #06B6D4, #EC4899);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Processing Animation ─── */
+.processing-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-purple);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.processing-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--accent-cyan); }
+.processing-dots span:nth-child(3) { animation-delay: 0.4s; background: var(--accent-pink); }
+
+/* ─── Hero Floating Elements ─── */
+.hero-floating-1 { animation: floatSlow 7s ease-in-out infinite; animation-delay: 0s; }
+.hero-floating-2 { animation: floatSlow 5s ease-in-out infinite; animation-delay: -2s; }
+.hero-floating-3 { animation: floatSlow 9s ease-in-out infinite; animation-delay: -4s; }

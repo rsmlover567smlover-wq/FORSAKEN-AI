@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Image Editor — Forsaken AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-orb bg-orb-1"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="../index.html" class="navbar-logo">
+      <div class="logo-icon">⚡</div><span class="logo-text">FORSAKEN</span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html#tools">All Tools</a></li>
+      <li><a href="image-gen.html">Image Gen</a></li>
+      <li><a href="bg-remover.html">BG Remove</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn btn-primary btn-sm">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="tool-page">
+  <div class="tool-header" style="position:relative;z-index:1">
+    <div class="container">
+      <div style="margin-bottom:12px"><a href="../index.html#tools" style="color:var(--text-muted);font-size:0.875rem">← Back to Tools</a></div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="tool-card-icon cyan" style="width:56px;height:56px;font-size:1.6rem">🖼️</div>
+        <div>
+          <h1 style="font-size:2rem;margin-bottom:4px">AI Image Editor</h1>
+          <p style="font-size:0.9rem">Edit images with natural language — just describe what you want changed</p>
+        </div>
+        <div style="margin-left:auto">
+          <span class="badge badge-cyan">✨ Instruction-Based</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-body container">
+    <div class="tool-sidebar">
+      <div class="card">
+        <h4 style="margin-bottom:20px">📤 Upload Image</h4>
+        <div class="upload-zone" id="edit-upload-zone">
+          <div class="upload-zone-icon">🖼️</div>
+          <p style="margin-bottom:12px">Drop or click to upload image</p>
+          <button class="btn btn-secondary btn-sm">Browse</button>
+          <input type="file" id="edit-file-input" accept="image/*" style="display:none">
+        </div>
+        <div id="edit-preview" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:16px">✏️ Edit Instructions</h4>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="form-group">
+            <label class="form-label">What to change?</label>
+            <textarea class="form-textarea" id="edit-instruction" placeholder="Make the sky purple and add stars. Change the background to a beach. Remove the person on the left..." style="min-height:100px"></textarea>
+          </div>
+
+          <div>
+            <label class="form-label">Quick Edits</label>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setInstr('Make the background black and white but keep the subject colorful')">🎨 Selective Color</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setInstr('Add dramatic cinematic lighting and shadows')">💡 Cinematic Light</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setInstr('Make it look like a vintage 1970s photo')">📷 Vintage</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setInstr('Add a neon glow effect to all edges')">⚡ Neon Glow</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setInstr('Make the image look like it was painted in oil')">🖌️ Oil Paint</button>
+              <button class="btn btn-secondary" style="font-size:0.78rem;padding:5px 10px" onclick="setInstr('Enhance colors and make image ultra sharp and vivid')">✨ Enhance</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between">
+              Edit Strength <span class="text-cyan" id="strength-val">70%</span>
+            </label>
+            <input type="range" class="range-slider" id="edit-strength" min="10" max="100" value="70"
+              oninput="document.getElementById('strength-val').textContent=this.value+'%'">
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" id="edit-btn" onclick="applyEdit()" disabled>
+            ✏️ Apply Edit
+          </button>
+          <button class="btn btn-secondary btn-full btn-sm" onclick="undoEdit()">↩️ Undo Last Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-content">
+      <div class="card" style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <h4>Editor Canvas</h4>
+          <div id="edit-controls" style="display:none;gap:8px">
+            <button class="btn btn-secondary btn-sm" onclick="toggleCompare()">🔀 Compare</button>
+            <a id="download-edit-btn" class="btn btn-primary btn-sm" download="forsaken-edited.png">⬇️ Download</a>
+          </div>
+        </div>
+        <div id="editor-area" style="min-height:420px;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;opacity:0.4">
+            <div style="font-size:4rem;margin-bottom:16px">🖼️</div>
+            <h3 style="color:var(--text-secondary)">Upload an image to start editing</h3>
+            <p style="font-size:0.85rem">Then describe what you want changed in plain English</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit History -->
+      <div class="card">
+        <h4 style="margin-bottom:16px">📋 Edit History</h4>
+        <div id="edit-history" style="display:flex;flex-direction:column;gap:8px">
+          <p style="color:var(--text-muted);font-size:0.85rem">No edits yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/particles.js"></script>
+<script src="../js/main.js"></script>
+<script>
+new ParticleSystem('particles-canvas');
+const api = new ForsakenAPI();
+let editFile = null;
+let editHistory = [];
+let originalSrc = null;
+let currentSrc = null;
+let comparing = false;
+
+setupUploadZone('edit-upload-zone', 'edit-file-input', (file) => {
+  editFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    originalSrc = e.target.result;
+    currentSrc = e.target.result;
+    showEditorImage(currentSrc);
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('edit-btn').disabled = false;
+  showToast('Image loaded! Describe your edits below.', 'info');
+});
+
+// Load from image generator if passed
+const savedUrl = localStorage.getItem('forsaken_edit_url');
+if (savedUrl) {
+  fetch(savedUrl).then(r => r.blob()).then(blob => {
+    const file = new File([blob], 'forsaken-image.jpg', { type: blob.type });
+    editFile = file;
+    originalSrc = savedUrl;
+    currentSrc = savedUrl;
+    showEditorImage(currentSrc);
+    document.getElementById('edit-btn').disabled = false;
+    localStorage.removeItem('forsaken_edit_url');
+    showToast('Image loaded from Image Generator!', 'success');
+  }).catch(() => {});
+}
+
+function showEditorImage(src) {
+  document.getElementById('editor-area').innerHTML = `
+    <div style="width:100%;position:relative">
+      <img id="editor-img" src="${src}" style="max-width:100%;border-radius:12px;display:block;margin:0 auto">
+    </div>`;
+  document.getElementById('edit-controls').style.display = 'flex';
+  document.getElementById('download-edit-btn').href = src;
+}
+
+function setInstr(text) {
+  document.getElementById('edit-instruction').value = text;
+}
+
+function toggleCompare() {
+  comparing = !comparing;
+  showEditorImage(comparing ? originalSrc : currentSrc);
+  showToast(comparing ? 'Showing original' : 'Showing edited', 'info');
+}
+
+function undoEdit() {
+  if (editHistory.length > 1) {
+    editHistory.pop();
+    currentSrc = editHistory[editHistory.length - 1].src;
+    showEditorImage(currentSrc);
+    renderHistory();
+    showToast('Edit undone', 'info');
+  } else {
+    showToast('Nothing to undo', 'warning');
+  }
+}
+
+function renderHistory() {
+  const container = document.getElementById('edit-history');
+  if (!editHistory.length) {
+    container.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem">No edits yet</p>';
+    return;
+  }
+  container.innerHTML = editHistory.map((h, i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px">
+      <span style="font-size:0.75rem;color:var(--text-muted)">#${i+1}</span>
+      <span style="font-size:0.85rem;flex:1">${h.instruction}</span>
+      <button onclick="restoreEdit(${i})" style="font-size:0.75rem;color:var(--accent-purple);background:none;border:none;cursor:pointer">Restore</button>
+    </div>`).join('');
+}
+
+function restoreEdit(index) {
+  currentSrc = editHistory[index].src;
+  showEditorImage(currentSrc);
+  showToast('Edit restored', 'info');
+}
+
+async function applyEdit() {
+  if (!editFile) { showToast('Upload an image first!', 'warning'); return; }
+  const instruction = document.getElementById('edit-instruction').value.trim();
+  if (!instruction) { showToast('Enter edit instructions!', 'warning'); return; }
+
+  const btn = document.getElementById('edit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="processing-dots"><span></span><span></span><span></span></div> Editing...';
+
+  document.getElementById('editor-area').innerHTML = `
+    <div style="text-align:center;padding:60px">
+      <div class="spinner" style="margin:0 auto 20px"></div>
+      <p style="color:var(--text-secondary)">Applying AI edit: "${instruction.slice(0,40)}..."</p>
+    </div>`;
+
+  try {
+    const res = await api.editImage(editFile, instruction);
+    currentSrc = res.url;
+  } catch(e) {
+    currentSrc = originalSrc;
+    showToast('Demo mode: Connect backend for real AI editing', 'info');
+  }
+
+  editHistory.push({ instruction, src: currentSrc });
+  showEditorImage(currentSrc);
+  renderHistory();
+  document.getElementById('edit-instruction').value = '';
+  showToast('Edit applied! ✨', 'success');
+
+  btn.disabled = false;
+  btn.innerHTML = '✏️ Apply Edit';
+}
+</script>
+</body>
+</html>
