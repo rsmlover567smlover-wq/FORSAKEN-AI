@@ -12,3 +12,9 @@ dist/
 outputs/
 uploads/
 temp_pip_metadata/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
